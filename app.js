@@ -108,16 +108,16 @@ function darlingBubble(text) {
 // ===== トップ画面 =====
 function showTop() {
   app.innerHTML =
-    "<h1>SLOAN BIG5診断</h1>" +
+    '<h1><i class="fa-solid fa-gem"></i>SLOAN BIG5診断</h1>' +
     '<div class="logo-sub">ビッグファイブを、5文字のタイプで。</div>' +
     darlingBubble("ねぇ、ダーリン♡ あたしが観測してあげる。50の質問に正直に答えるだけ。……隠しても、だいたい分かるけどね♡") +
-    '<div class="card"><h2>観測をはじめる</h2>' +
+    '<div class="card"><h2><i class="fa-solid fa-flask"></i>観測をはじめる</h2>' +
     '<label class="f">名前（任意）</label><input type="text" id="in-name" placeholder="名乗らなくてもいいわよ">' +
     '<label class="f">自認タイプ（任意・自由記述）</label><input type="text" id="in-self" placeholder="例：INTJ / LII / RCOEI など">' +
     '<label class="f">モード</label><div class="mode-row">' +
-    '<button class="btn" id="btn-full">フル版 50問</button>' +
-    '<button class="btn sub" id="btn-short">短縮版 25問</button></div>' +
-    '<p class="small" style="margin-top:10px;">画面の下を歩いている🐛は監視オブジェクトよ。……あまり踏まないでね♡</p></div>';
+    '<button class="btn" id="btn-full"><i class="fa-solid fa-list-check"></i> フル版 50問</button>' +
+    '<button class="btn sub" id="btn-short"><i class="fa-solid fa-bolt"></i> 短縮版 25問</button></div>' +
+    '<p class="small" style="margin-top:10px;">画面の下を歩いている🐛は監視オブジェクトよ。……あまり踏まないでね♡ 空を飛んでる🦋は、あの虫の完全体らしいわ。</p></div>';
   document.getElementById("btn-full").onclick = () => startQuiz("full");
   document.getElementById("btn-short").onclick = () => startQuiz("short");
 }
@@ -213,13 +213,14 @@ function showResult() {
   const upperCount = FACTORS.filter(f => res[f.key].plus === res[f.key].letter).length;
   const xCount = FACTORS.filter(f => res[f.key].plus === "x").length;
 
+  const FICONS = { E: "fa-users", N: "fa-heart-pulse", C: "fa-list-check", A: "fa-handshake", O: "fa-lightbulb" };
   let factorsHtml = "";
   FACTORS.forEach(f => {
     const r = res[f.key];
     const winLetter = r.letter;
     const c = COMMENTS[f.key][winLetter][r.strong ? 0 : 1];
     factorsHtml += '<div class="factor"><div class="f-head"><span' + (r.right ? "" : ' class="win"') + ">" +
-      f.left + " " + f.leftName + '</span><span>' + f.name + " " + r.pct + '%</span><span' + (r.right ? ' class="win"' : "") + ">" +
+      f.left + " " + f.leftName + '</span><span><i class="fa-solid ' + FICONS[f.key] + '"></i>' + f.name + " " + r.pct + '%</span><span' + (r.right ? ' class="win"' : "") + ">" +
       f.right + " " + f.rightName + '</span></div><div class="bar"><div style="width:' + r.pct + '%"></div></div>' +
       '<div class="f-comment">' + c + "</div></div>";
   });
@@ -235,10 +236,10 @@ function showResult() {
   }
   let bugLine = "";
   if (state.bugDead) {
-    bugLine = '<div class="card"><h2>監視オブジェクトの記録</h2><p>タップ数：' + state.bugTaps +
+    bugLine = '<div class="card"><h2><i class="fa-solid fa-bug"></i>監視オブジェクトの記録</h2><p>タップ数：' + state.bugTaps +
       '回（撃破）</p></div>' + darlingBubble("……あの虫、あたしの監視用やったんやけどな。まあええわ。潰したんも含めて、あんたの結果やけん");
   } else if (state.bugTaps > 0) {
-    bugLine = '<div class="card"><h2>監視オブジェクトの記録</h2><p>タップ数：' + state.bugTaps + "回（生存）</p></div>";
+    bugLine = '<div class="card"><h2><i class="fa-solid fa-bug"></i>監視オブジェクトの記録</h2><p>タップ数：' + state.bugTaps + "回（生存）</p></div>";
   }
 
   app.innerHTML =
@@ -250,9 +251,9 @@ function showResult() {
     '<div class="result-mbti">MBTI系だと <b>' + mbtiOf(res) + "</b> かも？</div>" +
     (state.selfType ? '<p class="small" style="text-align:center;margin-top:6px;">自認：' + state.selfType + "</p>" : "") +
     "</div>" +
-    '<div class="card"><h2>5つの因子</h2>' + factorsHtml + "</div>" +
+    '<div class="card"><h2><i class="fa-solid fa-chart-simple"></i>5つの因子</h2>' + factorsHtml + "</div>" +
     bugLine +
-    '<button class="btn sub" onclick="location.reload()">もう一度観測する</button>';
+    '<button class="btn sub" onclick="location.reload()"><i class="fa-solid fa-rotate-right"></i> もう一度観測する</button>';
   window.scrollTo(0, 0);
   sendLog(res, code, plusStr);
 }
