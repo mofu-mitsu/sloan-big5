@@ -1,7 +1,7 @@
 "use strict";
 // ===== sloan-big5 =====
 // GASログ連携（quadra-checkと同じ型）。URLはGAS作成後に差し込む。
-const GAS_URL = "";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwFvBYHzrNS7upGRrS6MeGhzPREqsljt56aSZ3LSIvsfuenOaw_JRq3TgMYao3mQWqN7w/exec";
 
 // 因子定義: key, 名前, 第1極（左）, 第2極（右＝スコア％方向）
 const FACTORS = [
