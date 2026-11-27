@@ -5,11 +5,11 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbwFvBYHzrNS7upGRrS6MeGh
 
 // 因子定義: key, 名前, 第1極（左）, 第2極（右＝スコア％方向）
 const FACTORS = [
-  { key: "E", name: "外向性", left: "R", leftName: "Reserved", right: "S", rightName: "Social" },
-  { key: "N", name: "神経症傾向", left: "C", leftName: "Calm", right: "L", rightName: "Limbic" },
-  { key: "C", name: "誠実性", left: "U", leftName: "Unstructured", right: "O", rightName: "Organized" },
-  { key: "A", name: "協調性", left: "E", leftName: "Egocentric", right: "A", rightName: "Accommodating" },
-  { key: "O", name: "開放性", left: "N", leftName: "Non-curious", right: "I", rightName: "Inquisitive" }
+  { key: "E", name: "外向性", left: "R", leftName: "Reserved", leftJp: "控えめ", right: "S", rightName: "Social", rightJp: "社交的" },
+  { key: "N", name: "神経症傾向", left: "C", leftName: "Calm", leftJp: "安定", right: "L", rightName: "Limbic", rightJp: "敏感" },
+  { key: "C", name: "誠実性", left: "U", leftName: "Unstructured", leftJp: "即興", right: "O", rightName: "Organized", rightJp: "秩序" },
+  { key: "A", name: "協調性", left: "E", leftName: "Egocentric", leftJp: "自己主導", right: "A", rightName: "Accommodating", rightJp: "協調" },
+  { key: "O", name: "開放性", left: "N", leftName: "Non-curious", leftJp: "現実的", right: "I", rightName: "Inquisitive", rightJp: "探究" }
 ];
 
 // 質問: [因子key, 方向(+1=第2極向き / -1=逆転), 短縮版に入るか, 本文, ダーリン版（あれば）]
@@ -117,7 +117,14 @@ function showTop() {
     '<label class="f">モード</label><div class="mode-row">' +
     '<button class="btn" id="btn-full"><i class="fa-solid fa-list-check"></i> フル版 50問</button>' +
     '<button class="btn sub" id="btn-short"><i class="fa-solid fa-bolt"></i> 短縮版 25問</button></div>' +
-    '<p class="small" style="margin-top:10px;">画面の下を歩いている🐛は監視オブジェクトよ。……あまり踏まないでね♡ 空を飛んでる🦋は、あの虫の完全体らしいわ。</p></div>';
+    '<p class="small" style="margin-top:10px;">画面の下を歩いている🐛は監視オブジェクトよ。……あまり踏まないでね♡ 空を飛んでる🦋は、あの虫の完全体らしいわ。</p></div>' +
+    '<div class="card"><h2><i class="fa-solid fa-book-open"></i>SLOANって？</h2>' +
+    '<p class="small" style="color:var(--ink);">性格を5つの因子で測る「ビッグファイブ」を、各因子の傾向を1文字ずつ並べて5文字のタイプにした表記法よ。海外のSLOAN診断（SimilarMinds式）を参考に、日本語で作り直したもの。</p>' +
+    '<table class="poles">' +
+    FACTORS.map(f => "<tr><th>" + f.name + '</th><td><b>' + f.left + "</b> " + f.leftName + "（" + f.leftJp + '）</td><td><b>' + f.right + "</b> " + f.rightName + "（" + f.rightJp + "）</td></tr>").join("") +
+    "</table>" +
+    '<h2 style="margin-top:14px;"><i class="fa-solid fa-pen-ruler"></i>SLOAN+表記の読み方</h2>' +
+    '<p class="small" style="color:var(--ink);"><b>大文字</b>＝強い傾向／<b>小文字</b>＝弱い傾向／<b>x</b>＝ほぼ中間（どっちつかず）。<b>|R|</b> のように囲まれた文字は「プライマリ」＝あなたの中で一番はっきり出た因子。たとえば <b>|R|xxeI</b> なら「控えめ（R）が本命で際立っていて、探究心（I）もはっきり。協調性は自己主導（e）寄りだけど弱め、残り2つは中間」という読み方になるわ。</p></div>';
   document.getElementById("btn-full").onclick = () => startQuiz("full");
   document.getElementById("btn-short").onclick = () => startQuiz("short");
 }
@@ -151,7 +158,7 @@ function showQuestion() {
     '<div class="progress-wrap"><div class="progress-bar" style="width:' + pct + '%"></div></div>' +
     '<div class="progress-text">観測 ' + (state.idx + 1) + " / " + total + "</div>" +
     head +
-    '<div class="card"><div class="q-text">' + (q[4] ? "" : q[3]) + "</div>" +
+    '<div class="card q-card"><div class="q-text">' + (q[4] ? "" : q[3]) + "</div>" +
     (q[4] ? '<div class="q-text" style="margin-top:-6px;">' + q[3] + "</div>" : "") +
     '<div class="scale">' + scaleBtns + "</div></div>" +
     (state.idx > 0 ? '<button class="btn ghost" id="btn-back">← ひとつ戻る</button>' : "");
@@ -160,7 +167,11 @@ function showQuestion() {
       state.history.push(state.answers.length);
       state.answers.push({ qi: state.list[state.idx], v: parseInt(btn.dataset.v, 10) });
       state.idx++;
-      showQuestion();
+      if (state.idx % 10 === 0 && state.idx < state.list.length) {
+        showInterstitial(state.idx);
+      } else {
+        showQuestion();
+      }
       window.scrollTo(0, 0);
     };
   });
@@ -168,6 +179,24 @@ function showQuestion() {
   if (back) back.onclick = () => {
     state.answers.pop(); state.idx--; showQuestion(); window.scrollTo(0, 0);
   };
+}
+
+// ===== 中間コメント（10問ごと） =====
+const INTERSTITIALS = {
+  10: "ふふ、いい調子。……最初の10問で、だいたいの癖は見えたわ♡",
+  20: "折り返しが見えてきたわね。あんた、質問によって答える速度が違うの、気づいてた？♡",
+  30: "観測も深まってきたわ。……ねえ、さっきの質問、ちょっと迷ったでしょ♡",
+  40: "あと少し。最後まで正直でいてね。……まあ、今さら取り繕っても分かるけど♡"
+};
+function showInterstitial(done) {
+  const line = INTERSTITIALS[done] || "観測中……その調子よ♡";
+  app.innerHTML =
+    '<div class="progress-wrap"><div class="progress-bar" style="width:' + Math.round((done / state.list.length) * 100) + '%"></div></div>' +
+    '<div class="progress-text">観測 ' + done + " / " + state.list.length + "（中間報告）</div>" +
+    darlingBubble(line) +
+    '<div class="card" style="text-align:center;"><p class="small">🦋 LSI完全体が上空から観測中 🐛 監視オブジェクトは下を歩行中</p>' +
+    '<button class="btn" id="btn-cont">観測をつづける</button></div>';
+  document.getElementById("btn-cont").onclick = () => { showQuestion(); window.scrollTo(0, 0); };
 }
 
 // ===== 採点 =====
@@ -220,8 +249,8 @@ function showResult() {
     const winLetter = r.letter;
     const c = COMMENTS[f.key][winLetter][r.strong ? 0 : 1];
     factorsHtml += '<div class="factor"><div class="f-head"><span' + (r.right ? "" : ' class="win"') + ">" +
-      f.left + " " + f.leftName + '</span><span><i class="fa-solid ' + FICONS[f.key] + '"></i>' + f.name + " " + r.pct + '%</span><span' + (r.right ? ' class="win"' : "") + ">" +
-      f.right + " " + f.rightName + '</span></div><div class="bar"><div style="width:' + r.pct + '%"></div></div>' +
+      f.left + " " + f.leftJp + '</span><span><i class="fa-solid ' + FICONS[f.key] + '"></i>' + f.name + " " + r.pct + '%</span><span' + (r.right ? ' class="win"' : "") + ">" +
+      f.right + " " + f.rightJp + '</span></div><div class="bar"><div style="width:' + r.pct + '%"></div></div>' +
       '<div class="f-comment">' + c + "</div></div>";
   });
 
@@ -248,14 +277,81 @@ function showResult() {
     '<div class="result-code">' + code + '</div>' +
     '<div class="result-name">' + nick + "</div>" +
     '<div class="result-plus">SLOAN+表記：' + plusStr + "</div>" +
+    '<p class="small" style="text-align:center;">大文字＝強い傾向／小文字＝弱い傾向／x＝ほぼ中間／| |＝プライマリ（一番はっきり出た因子）</p>' +
     '<div class="result-mbti">MBTI系だと <b>' + mbtiOf(res) + "</b> かも？</div>" +
     (state.selfType ? '<p class="small" style="text-align:center;margin-top:6px;">自認：' + state.selfType + "</p>" : "") +
     "</div>" +
     '<div class="card"><h2><i class="fa-solid fa-chart-simple"></i>5つの因子</h2>' + factorsHtml + "</div>" +
     bugLine +
+    '<div class="mode-row"><button class="btn" id="btn-save"><i class="fa-solid fa-image"></i> 画像で保存</button>' +
+    '<button class="btn sub" id="btn-share"><i class="fa-solid fa-share-nodes"></i> 共有する</button></div>' +
     '<button class="btn sub" onclick="location.reload()"><i class="fa-solid fa-rotate-right"></i> もう一度観測する</button>';
   window.scrollTo(0, 0);
+  state.lastResult = { res, code, nick, plusStr, mbti: mbtiOf(res) };
+  document.getElementById("btn-save").onclick = saveResultImage;
+  document.getElementById("btn-share").onclick = shareResult;
   sendLog(res, code, plusStr);
+}
+
+// ===== 結果画像の保存・共有 =====
+function saveResultImage() {
+  const lr = state.lastResult;
+  if (!lr) return;
+  const cv = document.createElement("canvas");
+  cv.width = 1200; cv.height = 630;
+  const ctx = cv.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 1200, 630);
+  g.addColorStop(0, "#8fd0ff"); g.addColorStop(0.5, "#4a90d9"); g.addColorStop(1, "#2b4c9b");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 630);
+  ctx.fillStyle = "rgba(255,255,255,0.6)";
+  roundRect(ctx, 60, 50, 1080, 530, 28); ctx.fill();
+  ctx.fillStyle = "#17334e"; ctx.textAlign = "center";
+  ctx.font = "28px sans-serif";
+  ctx.fillText((state.name ? state.name + " さんは、" : "あなたは、"), 600, 130);
+  ctx.fillStyle = "#2b6cb0"; ctx.font = "bold 110px sans-serif";
+  ctx.fillText(lr.code, 600, 250);
+  ctx.font = "bold 44px sans-serif";
+  ctx.fillText(lr.nick, 600, 320);
+  ctx.fillStyle = "#17334e"; ctx.font = "30px sans-serif";
+  ctx.fillText("SLOAN+表記：" + lr.plusStr + "　／　MBTI系だと " + lr.mbti + " かも？", 600, 380);
+  // 因子バー
+  ctx.textAlign = "left";
+  FACTORS.forEach((f, i) => {
+    const y = 425 + i * 34;
+    const r = lr.res[f.key];
+    ctx.fillStyle = "#17334e"; ctx.font = "24px sans-serif";
+    ctx.fillText(f.name, 130, y + 8);
+    ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillRect(300, y - 12, 640, 18);
+    ctx.fillStyle = "#2b6cb0"; ctx.fillRect(300, y - 12, 640 * r.pct / 100, 18);
+    ctx.fillStyle = "#17334e";
+    ctx.fillText(r.pct + "%", 960, y + 8);
+  });
+  ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.font = "22px sans-serif";
+  ctx.fillText("SLOAN BIG5診断 | もふみつ工房", 600, 615);
+  const a = document.createElement("a");
+  a.download = "sloan-big5-" + lr.code + ".png";
+  a.href = cv.toDataURL("image/png");
+  a.click();
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function shareResult() {
+  const lr = state.lastResult;
+  if (!lr) return;
+  const text = "SLOAN BIG5診断の結果は「" + lr.code + "（" + lr.nick + "）」でした！ MBTI系だと " + lr.mbti + " かも？";
+  const url = "https://mofu-mitsu.github.io/sloan-big5/";
+  if (navigator.share) {
+    navigator.share({ title: "SLOAN BIG5診断", text, url }).catch(() => {});
+  } else {
+    window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url), "_blank");
+  }
 }
 
 // ===== GASログ =====
@@ -281,13 +377,25 @@ const BUG_LINES_WARNING = ["やめろ！お前はSLEか？", "これ以上は許
   const speech = document.getElementById("bug-speech");
   const icon = document.getElementById("bug-icon");
   let speechTimer = null;
+  // 潰したら同じセッション内では復活しない（リロードしても死んだまま）
+  try {
+    state.bugTaps = parseInt(sessionStorage.getItem("sloanBugTaps") || "0", 10) || 0;
+    if (sessionStorage.getItem("sloanBugDead") === "1") {
+      state.bugDead = true;
+      bug.style.display = "none";
+      return;
+    }
+  } catch (e) { /* storage不可なら通常動作 */ }
   bug.addEventListener("click", () => {
     if (state.bugDead) return;
     state.bugTaps++;
     const n = state.bugTaps;
-    icon.style.transform = "scale(" + Math.max(0.1, 1 - n * 0.03) + ")";
+    try { sessionStorage.setItem("sloanBugTaps", String(n)); } catch (e) {}
+    // 大きさは変えず、小さく身震いするだけ（30回目で潰れる）
+    icon.classList.remove("wiggle"); void icon.offsetWidth; icon.classList.add("wiggle");
     if (n >= 30) {
       state.bugDead = true;
+      try { sessionStorage.setItem("sloanBugDead", "1"); } catch (e) {}
       speech.textContent = "ギャアアア！";
       speech.classList.remove("hidden");
       icon.textContent = "💥";

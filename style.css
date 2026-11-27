@@ -16,6 +16,28 @@ body {
 }
 #app { position: relative; z-index: 2; }
 
+/* パンくず */
+.breadcrumb {
+  position: relative; z-index: 2; font-size: .8rem; color: rgba(255,255,255,.85);
+  margin-bottom: 6px; text-shadow: 0 1px 4px rgba(20,60,120,.3);
+}
+.breadcrumb a { color: #fff; text-decoration: none; font-weight: bold; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+/* 両極の表 */
+table.poles { width: 100%; border-collapse: collapse; font-size: .8rem; margin-top: 8px; }
+table.poles th, table.poles td { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.5); text-align: left; vertical-align: top; }
+table.poles th { color: var(--blue); white-space: nowrap; }
+table.poles td b { color: var(--blue); }
+
+/* 質問カードの下の間延び対策 */
+#app .card { min-height: 0; }
+.q-card { min-height: 46vh; }
+
+/* 芋虫の身震い */
+@keyframes wiggle { 0% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } 100% { transform: rotate(0); } }
+.bug-icon.wiggle { animation: wiggle .18s ease-in-out; }
+
 /* タイトル */
 h1 {
   font-size: 1.65rem; text-align: center; margin: 16px 0 4px; color: #fff;
