@@ -161,17 +161,14 @@ function showQuestion() {
     '<div class="card q-card"><div class="q-text">' + (q[4] ? "" : q[3]) + "</div>" +
     (q[4] ? '<div class="q-text" style="margin-top:-6px;">' + q[3] + "</div>" : "") +
     '<div class="scale">' + scaleBtns + "</div></div>" +
+    (q[4] ? "" : darlingBubble(progressLine())) +
     (state.idx > 0 ? '<button class="btn ghost" id="btn-back">← ひとつ戻る</button>' : "");
   app.querySelectorAll(".scale button").forEach(btn => {
     btn.onclick = () => {
       state.history.push(state.answers.length);
       state.answers.push({ qi: state.list[state.idx], v: parseInt(btn.dataset.v, 10) });
       state.idx++;
-      if (state.idx % 10 === 0 && state.idx < state.list.length) {
-        showInterstitial(state.idx);
-      } else {
-        showQuestion();
-      }
+      showQuestion();
       window.scrollTo(0, 0);
     };
   });
@@ -181,22 +178,17 @@ function showQuestion() {
   };
 }
 
-// ===== 中間コメント（10問ごと） =====
-const INTERSTITIALS = {
-  10: "ふふ、いい調子。……最初の10問で、だいたいの癖は見えたわ♡",
-  20: "折り返しが見えてきたわね。あんた、質問によって答える速度が違うの、気づいてた？♡",
-  30: "観測も深まってきたわ。……ねえ、さっきの質問、ちょっと迷ったでしょ♡",
-  40: "あと少し。最後まで正直でいてね。……まあ、今さら取り繕っても分かるけど♡"
-};
-function showInterstitial(done) {
-  const line = INTERSTITIALS[done] || "観測中……その調子よ♡";
-  app.innerHTML =
-    '<div class="progress-wrap"><div class="progress-bar" style="width:' + Math.round((done / state.list.length) * 100) + '%"></div></div>' +
-    '<div class="progress-text">観測 ' + done + " / " + state.list.length + "（中間報告）</div>" +
-    darlingBubble(line) +
-    '<div class="card" style="text-align:center;"><p class="small">🦋 LSI完全体が上空から観測中 🐛 監視オブジェクトは下を歩行中</p>' +
-    '<button class="btn" id="btn-cont">観測をつづける</button></div>';
-  document.getElementById("btn-cont").onclick = () => { showQuestion(); window.scrollTo(0, 0); };
+// ===== 質問の下に出るダーリンの進捗セリフ（10問ごとに変化） =====
+const PROGRESS_LINES = [
+  "観測中……あんたの答え方の癖、ちゃんと見てるからね♡",
+  "10問超えたわね。質問によって答える速度が違うの、気づいてた？♡",
+  "だいぶ見えてきたわ。残りの答えで輪郭が決まるわよ♡",
+  "観測も深まってきたわ。……ねえ、時々迷ってるでしょ♡",
+  "あと少し。最後まで正直でいてね。……まあ、今さら取り繕っても分かるけど♡"
+];
+function progressLine() {
+  const band = Math.min(4, Math.floor(state.idx / 10));
+  return PROGRESS_LINES[band];
 }
 
 // ===== 採点 =====
