@@ -270,13 +270,14 @@ function showResult() {
     '<div class="result-name">' + nick + "</div>" +
     '<div class="result-plus">SLOAN+表記：' + plusStr + "</div>" +
     '<p class="small" style="text-align:center;">大文字＝強い傾向／小文字＝弱い傾向／x＝ほぼ中間／| |＝プライマリ（一番はっきり出た因子）</p>' +
-    '<div class="result-mbti">MBTI系だと <b>' + mbtiOf(res) + "</b> かも？</div>" +
+    '<div class="result-mbti">MBTIなどでは <b>' + mbtiOf(res) + "</b> が近い</div>" +
     (state.selfType ? '<p class="small" style="text-align:center;margin-top:6px;">自認：' + state.selfType + "</p>" : "") +
     "</div>" +
     '<div class="card"><h2><i class="fa-solid fa-chart-simple"></i>5つの因子</h2>' + factorsHtml + "</div>" +
     bugLine +
     '<div class="mode-row"><button class="btn" id="btn-save"><i class="fa-solid fa-image"></i> 画像で保存</button>' +
     '<button class="btn sub" id="btn-share"><i class="fa-solid fa-share-nodes"></i> 共有する</button></div>' +
+    '<div id="save-preview"></div>' +
     '<button class="btn sub" onclick="location.reload()"><i class="fa-solid fa-rotate-right"></i> もう一度観測する</button>';
   window.scrollTo(0, 0);
   state.lastResult = { res, code, nick, plusStr, mbti: mbtiOf(res) };
@@ -305,7 +306,7 @@ function saveResultImage() {
   ctx.font = "bold 44px sans-serif";
   ctx.fillText(lr.nick, 600, 320);
   ctx.fillStyle = "#17334e"; ctx.font = "30px sans-serif";
-  ctx.fillText("SLOAN+表記：" + lr.plusStr + "　／　MBTI系だと " + lr.mbti + " かも？", 600, 380);
+  ctx.fillText("SLOAN+表記：" + lr.plusStr + "　／　MBTIなどでは " + lr.mbti + " が近い", 600, 380);
   // 因子バー
   ctx.textAlign = "left";
   FACTORS.forEach((f, i) => {
@@ -320,9 +321,21 @@ function saveResultImage() {
   });
   ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.font = "22px sans-serif";
   ctx.fillText("SLOAN BIG5診断 | もふみつ工房", 600, 615);
+  const dataUrl = cv.toDataURL("image/png");
+  if (/Android/i.test(navigator.userAgent)) {
+    // Android（特にアプリ内ブラウザ）は a.download の自動クリックが無反応になることが多いので、
+    // 生成画像をその場に表示して長押し保存してもらう（quadra-check v20と同じ対策）
+    const box = document.getElementById("save-preview");
+    if (box) {
+      box.innerHTML = '<p class="small" style="text-align:center;">画像を表示したよ。画像を長押しして「画像を保存」を選んでね</p>' +
+        '<img src="' + dataUrl + '" alt="SLOAN BIG5診断 結果カード" style="max-width:100%;height:auto;display:block;margin:8px auto;">';
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    return;
+  }
   const a = document.createElement("a");
   a.download = "sloan-big5-" + lr.code + ".png";
-  a.href = cv.toDataURL("image/png");
+  a.href = dataUrl;
   a.click();
 }
 function roundRect(ctx, x, y, w, h, r) {
@@ -337,7 +350,7 @@ function roundRect(ctx, x, y, w, h, r) {
 function shareResult() {
   const lr = state.lastResult;
   if (!lr) return;
-  const text = "SLOAN BIG5診断の結果は「" + lr.code + "（" + lr.nick + "）」でした！ MBTI系だと " + lr.mbti + " かも？";
+  const text = "SLOAN BIG5診断の結果は「" + lr.code + "（" + lr.nick + "）」でした！ MBTIなどでは " + lr.mbti + " が近い";
   const url = "https://mofu-mitsu.github.io/sloan-big5/";
   if (navigator.share) {
     navigator.share({ title: "SLOAN BIG5診断", text, url }).catch(() => {});
