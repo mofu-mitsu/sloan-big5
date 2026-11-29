@@ -313,13 +313,25 @@ function saveResultImage() {
   const lr = state.lastResult;
   if (!lr) return;
   const cv = document.createElement("canvas");
-  cv.width = 1200; cv.height = 630;
+  cv.width = 1200; cv.height = 660;
   const ctx = cv.getContext("2d");
-  const g = ctx.createLinearGradient(0, 0, 1200, 630);
+  const g = ctx.createLinearGradient(0, 0, 1200, 660);
   g.addColorStop(0, "#8fd0ff"); g.addColorStop(0.45, "#4a90d9"); g.addColorStop(0.75, "#2b4c9b"); g.addColorStop(1, "#16295e");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 630);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 660);
+  // 背景の泡（白い半透明の丸）
+  [[140, 90, 46], [1060, 70, 34], [1120, 300, 58], [80, 420, 30], [180, 590, 40], [980, 560, 26], [560, 40, 22]].forEach(([x, y, r]) => {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.20)"; ctx.fill();
+    ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.fill();
+  });
+  // 蝶々
+  ctx.textAlign = "center";
+  ctx.font = "54px serif"; ctx.fillText("🦋", 1085, 130);
+  ctx.font = "36px serif"; ctx.fillText("🦋", 105, 205);
+  ctx.font = "28px serif"; ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillText("✦", 170, 110); ctx.fillText("✦", 1010, 215);
   ctx.fillStyle = "rgba(255,255,255,0.6)";
-  roundRect(ctx, 60, 50, 1080, 530, 28); ctx.fill();
+  roundRect(ctx, 60, 45, 1080, 545, 28); ctx.fill();
   ctx.fillStyle = "#17334e"; ctx.textAlign = "center";
   ctx.font = "28px sans-serif";
   ctx.fillText((state.name ? state.name + " さんは、" : "あなたは、"), 600, 130);
@@ -330,10 +342,12 @@ function saveResultImage() {
   ctx.fillStyle = "#17334e"; ctx.font = "30px sans-serif";
   ctx.fillText("SLOAN+表記：" + lr.plusStr + "　／　MBTIなどでは " + lr.mbti + " が近い", 600, 380);
   // 因子バー
+  const FICONS = { E: "👥", N: "💗", C: "📋", A: "🤝", O: "🔭" };
   ctx.textAlign = "left";
   FACTORS.forEach((f, i) => {
-    const y = 425 + i * 34;
+    const y = 418 + i * 33;
     const r = lr.res[f.key];
+    ctx.font = "22px serif"; ctx.fillText(FICONS[f.key] || "", 92, y + 8);
     ctx.fillStyle = "#17334e"; ctx.font = "24px sans-serif";
     ctx.fillText(f.name, 130, y + 8);
     ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillRect(300, y - 12, 640, 18);
@@ -341,8 +355,10 @@ function saveResultImage() {
     ctx.fillStyle = "#17334e";
     ctx.fillText(r.pct + "%", 960, y + 8);
   });
-  ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.font = "22px sans-serif";
-  ctx.fillText("SLOAN BIG5診断 | もふみつ工房", 600, 615);
+  // 右下にLSI芋虫
+  ctx.textAlign = "center"; ctx.font = "40px serif"; ctx.fillText("🐛", 1085, 565);
+  ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.font = "22px sans-serif";
+  ctx.fillText("SLOAN BIG5診断 | もふみつ工房", 600, 638);
   const dataUrl = cv.toDataURL("image/png");
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
     // スマホ（アプリ内ブラウザ含む）は a.download の自動クリックが無反応・保存されないことが多いので、
