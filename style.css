@@ -11,8 +11,26 @@ body {
   background:
     radial-gradient(600px 300px at 85% -5%, rgba(255,255,255,.55), transparent 60%),
     radial-gradient(500px 260px at -10% 30%, rgba(140,220,255,.5), transparent 60%),
-    linear-gradient(165deg, #8fd0ff 0%, #4a90d9 45%, #2b4c9b 100%);
+    linear-gradient(168deg, #8fd0ff 0%, #4a90d9 38%, #2b4c9b 72%, #16295e 100%);
   background-attachment: fixed;
+}
+/* 背景のモヤと白い半透明の丸（泡） */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(circle 90px at 12% 18%, rgba(255,255,255,.34), transparent 70%),
+    radial-gradient(circle 55px at 82% 12%, rgba(255,255,255,.28), transparent 70%),
+    radial-gradient(circle 130px at 88% 55%, rgba(255,255,255,.20), transparent 70%),
+    radial-gradient(circle 65px at 6% 62%, rgba(255,255,255,.26), transparent 70%),
+    radial-gradient(circle 42px at 68% 82%, rgba(255,255,255,.30), transparent 70%),
+    radial-gradient(circle 100px at 30% 92%, rgba(255,255,255,.16), transparent 70%),
+    radial-gradient(ellipse 90% 45% at 50% -8%, rgba(255,255,255,.38), transparent 70%);
+  filter: blur(3px);
+  animation: mist-drift 16s ease-in-out infinite alternate;
+}
+@keyframes mist-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-14px); }
 }
 #app { position: relative; z-index: 2; }
 
@@ -40,8 +58,10 @@ table.poles td b { color: var(--blue); }
 
 /* タイトル */
 h1 {
-  font-size: 1.65rem; text-align: center; margin: 16px 0 4px; color: #fff;
-  letter-spacing: .06em; text-shadow: 0 2px 14px rgba(20,60,120,.45);
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+  font-weight: 900;
+  font-size: 1.8rem; text-align: center; margin: 16px 0 4px; color: #fff;
+  letter-spacing: .08em; text-shadow: 0 2px 14px rgba(20,60,120,.45);
 }
 h1 .fa-solid { color: #cfeaff; margin-right: .35em; filter: drop-shadow(0 2px 6px rgba(20,60,120,.4)); }
 .logo-sub { text-align: center; color: rgba(255,255,255,.85); font-size: .82rem; margin-bottom: 16px; text-shadow: 0 1px 6px rgba(20,60,120,.35); }

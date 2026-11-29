@@ -178,17 +178,39 @@ function showQuestion() {
   };
 }
 
-// ===== 質問の下に出るダーリンの進捗セリフ（10問ごとに変化） =====
+// ===== 質問の下に出るダーリンの進捗セリフ（進み具合で5段階、各3種からランダム） =====
 const PROGRESS_LINES = [
-  "観測中……あんたの答え方の癖、ちゃんと見てるからね♡",
-  "10問超えたわね。質問によって答える速度が違うの、気づいてた？♡",
-  "だいぶ見えてきたわ。残りの答えで輪郭が決まるわよ♡",
-  "観測も深まってきたわ。……ねえ、時々迷ってるでしょ♡",
-  "あと少し。最後まで正直でいてね。……まあ、今さら取り繕っても分かるけど♡"
+  [
+    "観測中……あんたの答え方の癖、ちゃんと見てるからね♡",
+    "始まったわね。最初はみんな、ちょっと構えて答えるのよ♡",
+    "はい、観測開始。あんたの「いつもの感じ」、出てきてるわよ♡"
+  ],
+  [
+    "質問によって答える速度が違うの、気づいてた？♡",
+    "だいぶ素が出てきたわね。その調子、その調子♡",
+    "迷わず押すやつと、考え込むやつ。その差が面白いのよ♡"
+  ],
+  [
+    "だいぶ見えてきたわ。残りの答えで輪郭が決まるわよ♡",
+    "半分くらい来たわね。あんたの輪郭、ぼんやり浮かんできた♡",
+    "ここから先は、さっきの答えと矛盾してないかも見てるから♡"
+  ],
+  [
+    "観測も深まってきたわ。……ねえ、時々迷ってるでしょ♡",
+    "終盤ね。迷った顔、ちゃんとログに残ってるわよ♡",
+    "あんたの「決め方」そのものが、もう答えになってるの♡"
+  ],
+  [
+    "あと少し。最後まで正直でいてね。……まあ、今さら取り繕っても分かるけど♡",
+    "ラストスパート。ここで急に別人になっても遅いわよ♡",
+    "もうすぐ判定。……ふふ、ちょっと楽しみになってきたでしょ♡"
+  ]
 ];
 function progressLine() {
-  const band = Math.min(4, Math.floor(state.idx / 10));
-  return PROGRESS_LINES[band];
+  const total = state.list ? state.list.length : 50;
+  const band = Math.min(4, Math.floor(state.idx / Math.max(1, total) * 5));
+  const arr = PROGRESS_LINES[band];
+  return arr[Math.floor(Math.random() * arr.length)];
 }
 
 // ===== 採点 =====
@@ -294,7 +316,7 @@ function saveResultImage() {
   cv.width = 1200; cv.height = 630;
   const ctx = cv.getContext("2d");
   const g = ctx.createLinearGradient(0, 0, 1200, 630);
-  g.addColorStop(0, "#8fd0ff"); g.addColorStop(0.5, "#4a90d9"); g.addColorStop(1, "#2b4c9b");
+  g.addColorStop(0, "#8fd0ff"); g.addColorStop(0.45, "#4a90d9"); g.addColorStop(0.75, "#2b4c9b"); g.addColorStop(1, "#16295e");
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 630);
   ctx.fillStyle = "rgba(255,255,255,0.6)";
   roundRect(ctx, 60, 50, 1080, 530, 28); ctx.fill();
@@ -322,8 +344,8 @@ function saveResultImage() {
   ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.font = "22px sans-serif";
   ctx.fillText("SLOAN BIG5診断 | もふみつ工房", 600, 615);
   const dataUrl = cv.toDataURL("image/png");
-  if (/Android/i.test(navigator.userAgent)) {
-    // Android（特にアプリ内ブラウザ）は a.download の自動クリックが無反応になることが多いので、
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    // スマホ（アプリ内ブラウザ含む）は a.download の自動クリックが無反応・保存されないことが多いので、
     // 生成画像をその場に表示して長押し保存してもらう（quadra-check v20と同じ対策）
     const box = document.getElementById("save-preview");
     if (box) {
