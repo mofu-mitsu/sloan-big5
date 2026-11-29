@@ -350,7 +350,7 @@ function roundRect(ctx, x, y, w, h, r) {
 function shareResult() {
   const lr = state.lastResult;
   if (!lr) return;
-  const text = "SLOAN BIG5診断の結果は「" + lr.code + "（" + lr.nick + "）」でした！ MBTIなどでは " + lr.mbti + " が近い";
+  const text = "SLOAN BIG5診断の結果は「" + lr.code + "（" + lr.nick + "）」でした！ MBTIなどでは " + lr.mbti + " が近い #SLOANBIG5診断";
   const url = "https://mofu-mitsu.github.io/sloan-big5/";
   if (navigator.share) {
     navigator.share({ title: "SLOAN BIG5診断", text, url }).catch(() => {});
