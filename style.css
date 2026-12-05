@@ -82,6 +82,19 @@ input[type="text"] {
   font-size: 1rem; font-family: inherit; background: var(--glass-strong); color: var(--ink);
 }
 input[type="text"]:focus { outline: 2px solid var(--blue2); }
+textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--stroke); border-radius: 12px;
+  font-size: 1rem; font-family: inherit; background: var(--glass-strong); color: var(--ink);
+  resize: vertical; line-height: 1.6;
+}
+textarea:focus { outline: 2px solid var(--blue2); }
+
+/* お茶ギミック */
+.tea-stage { text-align: center; font-size: 3.4rem; margin: 4px 0 14px; }
+.tea-pot { display: inline-block; animation: tea-pour 1.6s ease-in-out; transform-origin: 80% 80%; }
+.tea-cup { display: inline-block; margin-left: 10px; animation: tea-in 1.6s ease-out; }
+@keyframes tea-pour { 0% { transform: rotate(0); } 35% { transform: rotate(-32deg); } 65% { transform: rotate(-32deg); } 100% { transform: rotate(0); } }
+@keyframes tea-in { 0% { opacity: 0; transform: translateY(14px); } 45% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0); } }
 .btn {
   display: block; width: 100%; padding: 13px; margin-top: 10px; border: none; border-radius: 999px;
   background: linear-gradient(135deg, var(--blue2), var(--blue)); color: #fff; font-size: 1rem; font-weight: bold;

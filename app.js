@@ -97,7 +97,8 @@ const COMMENTS = {
 const state = {
   name: "", selfType: "", mode: "full",
   list: [], idx: 0, answers: [], history: [],
-  bugTaps: 0, bugDead: false
+  bugTaps: 0, bugDead: false,
+  freeText: "", teaChoice: ""
 };
 const app = document.getElementById("app");
 
@@ -142,7 +143,7 @@ function startQuiz(mode) {
 
 // ===== 質問画面 =====
 function showQuestion() {
-  if (state.idx >= state.list.length) { showResult(); return; }
+  if (state.idx >= state.list.length) { showFreeText(); return; }
   const q = QUESTIONS[state.list[state.idx]];
   const total = state.list.length;
   const pct = Math.round((state.idx / total) * 100);
@@ -211,6 +212,114 @@ function progressLine() {
   const band = Math.min(4, Math.floor(state.idx / Math.max(1, total) * 5));
   const arr = PROGRESS_LINES[band];
   return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// ===== 結果の前の自由記述（ダーリンからの最後の質問） =====
+const KEYWORD_REACTIONS = [
+  {
+    words: ["キモい", "きもい", "キモッ", "きもっ", "キモ", "きも", "気持ち悪い", "きしょい", "キショい"],
+    lines: [
+      "……キモい、か。ふふ、言われ慣れてるわよ♡ あたしの観測がキモいのは、当たりすぎてる証拠だと思ってるの♡",
+      "キモいって言ったね？ ……いいわ、その反応もログに残しておく。観測対象としては、素直で優秀よ♡"
+    ]
+  },
+  {
+    words: ["うざい", "ウザい", "うるさい", "黙れ"],
+    lines: [
+      "黙らないわよ♡ あたしは観測する側で、あんたはされる側。それはずっと変わらないの♡",
+      "……ふふ、機嫌が悪いわね。でもね、その苛立ちも立派な観測データなの♡"
+    ]
+  },
+  {
+    words: ["好き", "愛してる", "大好き", "かわいい", "可愛い"],
+    lines: [
+      "……あら。急にどうしたの、ダーリン♡ そういう言葉に弱いのは、あんたもあたしも同じみたいね♡"
+    ]
+  }
+];
+function reactionFor(text) {
+  if (!text) return "";
+  for (const g of KEYWORD_REACTIONS) {
+    if (g.words.some(w => text.indexOf(w) !== -1)) {
+      return g.lines[Math.floor(Math.random() * g.lines.length)];
+    }
+  }
+  return "";
+}
+
+function showFreeText() {
+  app.innerHTML =
+    darlingBubble("ねぇ、ダーリン♡") +
+    '<div class="card"><div class="q-text">診断は終わったけれど……最後にひとつだけ、聞いてもいい？<br>あなた自身について、私がまだ知らないこと。<br>何かひとつ、教えてくれる？</div>' +
+    '<textarea id="free-text" rows="4" placeholder="改行もできるわよ。……何を書いても、ログには残るけどね♡"></textarea>' +
+    '<button class="btn" id="btn-free-send"><i class="fa-solid fa-paper-plane"></i> 教える</button>' +
+    '<button class="btn sub" id="btn-free-skip">内緒にしておく</button></div>';
+  window.scrollTo(0, 0);
+  document.getElementById("btn-free-send").onclick = () => {
+    const v = document.getElementById("free-text").value.trim();
+    state.freeText = v;
+    if (!v) { showTea(); return; }
+    const r = reactionFor(v);
+    showFreeReaction(r || "……ふふ、ありがとう。そういうところ、ちゃんとログに残しておくわね♡");
+  };
+  document.getElementById("btn-free-skip").onclick = () => { state.freeText = ""; showTea(); };
+}
+
+function showFreeReaction(line) {
+  app.innerHTML =
+    darlingBubble(line) +
+    '<button class="btn" id="btn-free-next">うん</button>';
+  window.scrollTo(0, 0);
+  document.getElementById("btn-free-next").onclick = showTea;
+}
+
+// ===== お茶ギミック =====
+const TEA_DRINK_LINES = [
+  "……ああ、そうだわ。ダーリン、ひとつ言い忘れていたことがあるの。この紅茶、私も飲んだのよ。……ふふ♡ それで安心した？",
+  "……ふふ、素直に飲むのね。疑うことを知らない人って、観測していて一番面白いのよ♡ 味はどう？ ……普通の紅茶の味がしたなら、正解よ♡",
+  "あら、いい飲みっぷり。……ねぇダーリン、今の自分の顔、見てみたい？ ちょっとだけ、ほころんでるわよ♡"
+];
+function showTea() {
+  app.innerHTML =
+    darlingBubble("ダーリン♡ お疲れさま。<br>すべての回答、受信したわ。<br>……ふふ。自分でも気づいていない癖まで、ずいぶん綺麗にログへ残っているみたい。<br>はい、一杯どうぞ♡") +
+    '<div class="tea-stage"><span class="tea-pot">🫖</span><span class="tea-cup">🍵</span></div>' +
+    darlingBubble("毒？　まさか。<br>……ただの紅茶よ。たぶんね♡") +
+    '<div class="card"><div class="scale">' +
+    '<button data-c="drink">飲む</button>' +
+    '<button data-c="refuse">飲まない</button>' +
+    '<button data-c="ask">中身を尋ねる</button>' +
+    "</div></div>";
+  window.scrollTo(0, 0);
+  app.querySelectorAll(".scale button").forEach(btn => {
+    btn.onclick = () => teaChoose(btn.dataset.c);
+  });
+}
+function teaChoose(c) {
+  if (c === "ask") {
+    app.innerHTML =
+      darlingBubble("中身？ ……言ったでしょ、ただの紅茶よ。<br>成分まで聞くあたり、あんた慎重なのね♡<br>……で、飲む？ 飲まない？") +
+      '<div class="card"><div class="scale">' +
+      '<button data-c="drink">飲む</button>' +
+      '<button data-c="refuse">やっぱり飲まない</button>' +
+      "</div></div>";
+    window.scrollTo(0, 0);
+    app.querySelectorAll(".scale button").forEach(btn => {
+      btn.onclick = () => teaChoose(btn.dataset.c);
+    });
+    return;
+  }
+  state.teaChoice = c;
+  let line;
+  if (c === "drink") {
+    line = TEA_DRINK_LINES[Math.floor(Math.random() * TEA_DRINK_LINES.length)];
+  } else {
+    line = "あら、飲まないの。……賢明ね。<br>素性の知れない相手から渡されたものを疑える人は、長生きするわよ♡<br>あたしは少し、残念だけど♡";
+  }
+  app.innerHTML =
+    darlingBubble(line) +
+    '<button class="btn" id="btn-to-result"><i class="fa-solid fa-gem"></i> 結果を見る</button>';
+  window.scrollTo(0, 0);
+  document.getElementById("btn-to-result").onclick = showResult;
 }
 
 // ===== 採点 =====
@@ -297,68 +406,94 @@ function showResult() {
     "</div>" +
     '<div class="card"><h2><i class="fa-solid fa-chart-simple"></i>5つの因子</h2>' + factorsHtml + "</div>" +
     bugLine +
-    '<div class="mode-row"><button class="btn" id="btn-save"><i class="fa-solid fa-image"></i> 画像で保存</button>' +
-    '<button class="btn sub" id="btn-share"><i class="fa-solid fa-share-nodes"></i> 共有する</button></div>' +
+    '<div class="mode-row"><button class="btn" id="btn-save"><i class="fa-solid fa-image"></i> 結果を画像で保存</button>' +
+    '<button class="btn sub" id="btn-copy"><i class="fa-solid fa-copy"></i> 結果をコピー</button></div>' +
+    '<button class="btn sub" id="btn-share"><i class="fa-solid fa-share-nodes"></i> 共有する</button>' +
     '<div id="save-preview"></div>' +
     '<button class="btn sub" onclick="location.reload()"><i class="fa-solid fa-rotate-right"></i> もう一度観測する</button>';
   window.scrollTo(0, 0);
   state.lastResult = { res, code, nick, plusStr, mbti: mbtiOf(res) };
   document.getElementById("btn-save").onclick = saveResultImage;
+  document.getElementById("btn-copy").onclick = copyResult;
   document.getElementById("btn-share").onclick = shareResult;
   sendLog(res, code, plusStr);
 }
 
 // ===== 結果画像の保存・共有 =====
+// 結果画面そのままの縦長画像（タイプ＋5因子の詳細コメント入り）
 function saveResultImage() {
   const lr = state.lastResult;
   if (!lr) return;
+  const W = 1200, H = 1480;
   const cv = document.createElement("canvas");
-  cv.width = 1200; cv.height = 660;
+  cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d");
-  const g = ctx.createLinearGradient(0, 0, 1200, 660);
+  const g = ctx.createLinearGradient(0, 0, W, H);
   g.addColorStop(0, "#8fd0ff"); g.addColorStop(0.45, "#4a90d9"); g.addColorStop(0.75, "#2b4c9b"); g.addColorStop(1, "#16295e");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 660);
-  // 背景の泡（白い半透明の丸）
-  [[140, 90, 46], [1060, 70, 34], [1120, 300, 58], [80, 420, 30], [180, 590, 40], [980, 560, 26], [560, 40, 22]].forEach(([x, y, r]) => {
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // 背景の泡
+  [[140, 120, 46], [1060, 90, 34], [1120, 700, 58], [80, 900, 30], [180, 1380, 40], [980, 1330, 26], [560, 60, 22]].forEach(([x, y, r]) => {
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255,255,255,0.20)"; ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.fill();
     ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.35, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.26)"; ctx.fill();
   });
-  // 蝶々
+  const INK = "#17334e", BLUE = "#2b6cb0", MUTED = "#5f7f9e";
+  // ---- パネル1: タイプ ----
+  ctx.fillStyle = "rgba(255,255,255,0.60)";
+  roundRect(ctx, 48, 40, 1104, 470, 28); ctx.fill();
   ctx.textAlign = "center";
-  ctx.font = "54px serif"; ctx.fillText("🦋", 1085, 130);
-  ctx.font = "36px serif"; ctx.fillText("🦋", 105, 205);
-  ctx.font = "28px serif"; ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillText("✦", 170, 110); ctx.fillText("✦", 1010, 215);
-  ctx.fillStyle = "rgba(255,255,255,0.6)";
-  roundRect(ctx, 60, 45, 1080, 545, 28); ctx.fill();
-  ctx.fillStyle = "#17334e"; ctx.textAlign = "center";
-  ctx.font = "28px sans-serif";
-  ctx.fillText((state.name ? state.name + " さんは、" : "あなたは、"), 600, 130);
-  ctx.fillStyle = "#2b6cb0"; ctx.font = "bold 110px sans-serif";
-  ctx.fillText(lr.code, 600, 250);
-  ctx.font = "bold 44px sans-serif";
-  ctx.fillText(lr.nick, 600, 320);
-  ctx.fillStyle = "#17334e"; ctx.font = "30px sans-serif";
-  ctx.fillText("SLOAN+表記：" + lr.plusStr + "　／　MBTIなどでは " + lr.mbti + " が近い", 600, 380);
-  // 因子バー
-  const FICONS = { E: "👥", N: "💗", C: "📋", A: "🤝", O: "🔭" };
+  ctx.fillStyle = MUTED; ctx.font = "30px sans-serif";
+  ctx.fillText((state.name ? state.name + " さんは、" : "あなたは、"), 600, 118);
+  ctx.fillStyle = BLUE; ctx.font = "bold 118px sans-serif";
+  ctx.fillText(lr.code, 600, 248);
+  ctx.font = "bold 48px sans-serif";
+  ctx.fillText(lr.nick, 600, 322);
+  ctx.fillStyle = INK; ctx.font = "32px sans-serif";
+  ctx.fillText("SLOAN+表記：" + lr.plusStr, 600, 382);
+  ctx.fillStyle = MUTED; ctx.font = "24px sans-serif";
+  ctx.fillText("大文字＝強い傾向／小文字＝弱い傾向／x＝ほぼ中間／| |＝プライマリ（一番はっきり出た因子）", 600, 424);
+  ctx.fillStyle = INK; ctx.font = "32px sans-serif";
+  ctx.fillText("MBTIなどでは " + lr.mbti + " が近い", 600, 476);
+  // ---- パネル2: 5つの因子 ----
+  ctx.fillStyle = "rgba(255,255,255,0.60)";
+  roundRect(ctx, 48, 540, 1104, 830, 28); ctx.fill();
   ctx.textAlign = "left";
+  ctx.fillStyle = BLUE; ctx.font = "bold 36px sans-serif";
+  ctx.fillText("📊 5つの因子", 88, 612);
+  const FICONS = { E: "👥", N: "💗", C: "📋", A: "🤝", O: "🔭" };
   FACTORS.forEach((f, i) => {
-    const y = 418 + i * 33;
     const r = lr.res[f.key];
-    ctx.font = "22px serif"; ctx.fillText(FICONS[f.key] || "", 92, y + 8);
-    ctx.fillStyle = "#17334e"; ctx.font = "24px sans-serif";
-    ctx.fillText(f.name, 130, y + 8);
-    ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillRect(300, y - 12, 640, 18);
-    ctx.fillStyle = "#2b6cb0"; ctx.fillRect(300, y - 12, 640 * r.pct / 100, 18);
-    ctx.fillStyle = "#17334e";
-    ctx.fillText(r.pct + "%", 960, y + 8);
+    const top = 648 + i * 142;
+    // 見出し行: 左極 / 因子名+％ / 右極（勝った極を太字ブルー）
+    ctx.font = "30px sans-serif";
+    ctx.fillStyle = r.right ? MUTED : BLUE;
+    if (!r.right) ctx.font = "bold 30px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(f.left + " " + f.leftJp, 88, top + 32);
+    ctx.font = "30px sans-serif";
+    ctx.fillStyle = r.right ? BLUE : MUTED;
+    if (r.right) ctx.font = "bold 30px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(f.right + " " + f.rightJp, 1112, top + 32);
+    ctx.font = "32px sans-serif"; ctx.fillStyle = INK; ctx.textAlign = "center";
+    ctx.fillText((FICONS[f.key] || "") + " " + f.name + " " + r.pct + "%", 600, top + 32);
+    // バー
+    ctx.fillStyle = "#d7e7f7";
+    roundRect(ctx, 88, top + 52, 1024, 22, 11); ctx.fill();
+    const fg = ctx.createLinearGradient(88, 0, 1112, 0);
+    fg.addColorStop(0, "#7cc4ff"); fg.addColorStop(1, "#2b6cb0");
+    ctx.fillStyle = fg;
+    if (r.pct > 0) { roundRect(ctx, 88, top + 52, Math.max(22, 1024 * r.pct / 100), 22, 11); ctx.fill(); }
+    // 寸評
+    ctx.textAlign = "left";
+    ctx.fillStyle = MUTED; ctx.font = "28px sans-serif";
+    ctx.fillText(COMMENTS[f.key][r.letter][r.strong ? 0 : 1], 88, top + 116);
   });
   // 右下にLSI芋虫
-  ctx.textAlign = "center"; ctx.font = "40px serif"; ctx.fillText("🐛", 1085, 565);
-  ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.font = "22px sans-serif";
-  ctx.fillText("SLOAN BIG5診断 | もふみつ工房", 600, 638);
+  ctx.textAlign = "center"; ctx.font = "44px serif"; ctx.fillText("🐛", 1085, 1348);
+  ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.font = "24px sans-serif";
+  ctx.fillText("SLOAN BIG5診断 | もふみつ工房", 600, 1438);
   const dataUrl = cv.toDataURL("image/png");
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
     // スマホ（アプリ内ブラウザ含む）は a.download の自動クリックが無反応・保存されないことが多いので、
@@ -366,7 +501,7 @@ function saveResultImage() {
     const box = document.getElementById("save-preview");
     if (box) {
       box.innerHTML = '<p class="small" style="text-align:center;">画像を表示したよ。画像を長押しして「画像を保存」を選んでね</p>' +
-        '<img src="' + dataUrl + '" alt="SLOAN BIG5診断 結果カード" style="max-width:100%;height:auto;display:block;margin:8px auto;">';
+        '<img src="' + dataUrl + '" alt="SLOAN BIG5診断 結果" style="max-width:100%;height:auto;display:block;margin:8px auto;">';
       box.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     return;
@@ -375,6 +510,37 @@ function saveResultImage() {
   a.download = "sloan-big5-" + lr.code + ".png";
   a.href = dataUrl;
   a.click();
+}
+
+// ===== 結果テキストのコピー =====
+function copyResult() {
+  const lr = state.lastResult;
+  if (!lr) return;
+  const lines = [
+    "【SLOAN BIG5診断 結果】",
+    lr.code + "「" + lr.nick + "」",
+    "SLOAN+表記：" + lr.plusStr,
+    "MBTIなどでは " + lr.mbti + " が近い",
+    FACTORS.map(f => f.name + " " + lr.res[f.key].pct + "%").join(" / "),
+    "https://mofu-mitsu.github.io/sloan-big5/"
+  ];
+  const text = lines.join("\n");
+  const btn = document.getElementById("btn-copy");
+  const done = () => { if (btn) { const old = btn.innerHTML; btn.innerHTML = "コピーしたわよ♡"; setTimeout(() => { btn.innerHTML = old; }, 2000); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) { /* コピー不可なら何もしない */ }
+  document.body.removeChild(ta);
 }
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -404,7 +570,8 @@ function sendLog(res, code, plusStr) {
     type: "result", name: state.name, selfType: state.selfType, mode: state.mode,
     code: code, plus: plusStr, mbti: mbtiOf(res),
     scores: FACTORS.map(f => f.key + ":" + res[f.key].pct).join(", "),
-    bugTaps: state.bugTaps, bugDead: state.bugDead ? 1 : 0
+    bugTaps: state.bugTaps, bugDead: state.bugDead ? 1 : 0,
+    freeText: state.freeText || "", tea: state.teaChoice || ""
   };
   try {
     fetch(GAS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) });
